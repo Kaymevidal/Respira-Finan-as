@@ -176,6 +176,16 @@ public class MainActivity extends Activity {
     // ------------------------------------------------------------ voz
 
     void startSpeech() {
+        if (!prefs.getBoolean("voz_avisado", false)) {
+            Form.confirm(this, "Ditado por voz",
+                    "O Respira não usa internet, mas o ditado é feito pelo serviço de voz do seu celular (normalmente o do Google), "
+                            + "que pode enviar o áudio para a internet. Se preferir, digite em vez de falar.",
+                    "Entendi, usar o microfone", () -> {
+                        prefs.edit().putBoolean("voz_avisado", true).apply();
+                        startSpeech();
+                    });
+            return;
+        }
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR");
@@ -233,6 +243,8 @@ public class MainActivity extends Activity {
                 try (InputStream is = new FileInputStream(f); OutputStream os = getContentResolver().openOutputStream(uri)) {
                     copy(is, os);
                 }
+                Backup.markDone(this);
+                dataChanged();
                 toast("Backup salvo");
             } else if (req == REQ_RESTORE) {
                 byte[] head = new byte[16];

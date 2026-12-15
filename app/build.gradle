@@ -2,6 +2,15 @@ plugins {
     id 'com.android.application'
 }
 
+// Assinatura de release: vem de keystore.properties (fora do git) ou de variáveis de ambiente (CI).
+// Sem elas, o APK de release sai SEM assinatura, para nunca publicar um APK assinado com a chave de debug.
+def signingProps = new Properties()
+def signingFile = rootProject.file('keystore.properties')
+if (signingFile.exists()) signingFile.withInputStream { signingProps.load(it) }
+def signingValue = { String prop, String env -> signingProps.getProperty(prop) ?: System.getenv(env) }
+def releaseStore = signingValue('storeFile', 'RESPIRA_KEYSTORE')
+def hasReleaseKey = releaseStore != null && rootProject.file(releaseStore).exists()
+
 android {
     namespace 'com.respira.financas'
     compileSdk 35
@@ -10,14 +19,29 @@ android {
         applicationId "com.respira.financas"
         minSdk 26
         targetSdk 35
-        versionCode 1
-        versionName "1.0.0"
+        versionCode 2
+        versionName "1.0.1"
+    }
+
+    signingConfigs {
+        if (hasReleaseKey) {
+            release {
+                storeFile rootProject.file(releaseStore)
+                storePassword signingValue('storePassword', 'RESPIRA_KEYSTORE_PASSWORD')
+                keyAlias signingValue('keyAlias', 'RESPIRA_KEY_ALIAS')
+                keyPassword signingValue('keyPassword', 'RESPIRA_KEY_PASSWORD')
+            }
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.debug
+            if (hasReleaseKey) {
+                signingConfig signingConfigs.release
+            } else {
+                logger.warn('AVISO: chave de release não configurada (keystore.properties ou RESPIRA_KEYSTORE). O APK de release sairá sem assinatura.')
+            }
         }
     }
 
@@ -25,4 +49,13 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+
+    testOptions {
+        // permite que classes do app que tocam em android.* rodem nos testes de JVM
+        unitTests.returnDefaultValues = true
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
 }
