@@ -1,6 +1,6 @@
 # Respira Finanças
 
-<p align="center"><img src="docs/downloads.svg" alt="20+ downloads" width="300"></p>
+<p align="center"><a href="https://github.com/Kaymevidal/Respira-Finan-as/releases/latest"><img src="https://img.shields.io/github/downloads/Kaymevidal/Respira-Finan-as/total?style=for-the-badge&label=downloads&color=4ADE80&labelColor=0A120D&logo=android&logoColor=4ADE80" alt="Total de downloads"></a></p>
 
 App Android para organizar o dinheiro do dia a dia: contas e carteiras, gastos, contas fixas com lembrete de vencimento, compras parceladas e um assistente no chat que entende **voz** e texto em português, ajuda a decidir compras e lembra da sua vida financeira.
 
@@ -11,9 +11,11 @@ Tudo roda **no aparelho**: sem conta, sem servidor e sem API de IA.
 
 ## Download
 
-**[⬇ Baixar Respira v1.0.2 (APK, 119 KB)](https://github.com/Kaymevidal/Respira-Finan-as/raw/main/release/Respira-v1.0.2.apk)**
+**[⬇ Baixar a versão mais recente (APK)](https://github.com/Kaymevidal/Respira-Finan-as/releases/latest/download/Respira.apk)**
 
-SHA-256 do APK: `184e3e63dbd852b17b1ae1f0bb30c2543512e3a6da4c409504e0bc4ef16597e6`
+O APK fica na página de [Releases](https://github.com/Kaymevidal/Respira-Finan-as/releases), que conta cada download. O selo acima mostra esse total, atualizado sozinho.
+
+SHA-256 do APK v1.0.2: `184e3e63dbd852b17b1ae1f0bb30c2543512e3a6da4c409504e0bc4ef16597e6`
 
 Novidades da v1.0.2: tema claro e escuro em verde (Ajustes › Aparência › Tema). Quem já tem a v1.0.1 instala por cima normalmente.
 
