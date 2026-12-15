@@ -159,7 +159,7 @@ final class Db extends SQLiteOpenHelper {
 
     List<Account> accounts() {
         List<Account> l = new ArrayList<>();
-        try (Cursor c = r().rawQuery("SELECT a.id, a.name, a.type, a.initial, a.initial + COALESCE((SELECT SUM(CASE WHEN t.type='in' THEN t.amount ELSE -t.amount END) FROM tx t WHERE t.account_id=a.id),0) FROM accounts a ORDER BY a.id", null)) {
+        try (Cursor c = r().rawQuery("SELECT a.id, a.name, a.type, a.initial, a.initial + (SELECT CAST(TOTAL(CASE WHEN t.type='in' THEN t.amount ELSE -t.amount END) AS INTEGER) FROM tx t WHERE t.account_id=a.id) FROM accounts a ORDER BY a.id", null)) {
             while (c.moveToNext()) {
                 Account x = new Account();
                 x.id = c.getLong(0);
@@ -185,7 +185,7 @@ final class Db extends SQLiteOpenHelper {
     }
 
     long totalBalance() {
-        return scalar("SELECT COALESCE((SELECT SUM(initial) FROM accounts),0) + COALESCE((SELECT SUM(CASE WHEN type='in' THEN amount ELSE -amount END) FROM tx WHERE account_id IN (SELECT id FROM accounts)),0)");
+        return scalar("SELECT CAST((SELECT TOTAL(initial) FROM accounts) + (SELECT TOTAL(CASE WHEN type='in' THEN amount ELSE -amount END) FROM tx WHERE account_id IN (SELECT id FROM accounts)) AS INTEGER)");
     }
 
     long defaultAccountId() {
@@ -278,7 +278,7 @@ final class Db extends SQLiteOpenHelper {
 
     /** Soma (sem ajustes de saldo). kind: null | "fixas" | "diaria" | "parcela" ... */
     long sum(String type, String kind, String category, LocalDate from, LocalDate to) {
-        StringBuilder sql = new StringBuilder("SELECT COALESCE(SUM(amount),0) FROM tx WHERE type=? AND kind<>'ajuste' AND date>=? AND date<=?");
+        StringBuilder sql = new StringBuilder("SELECT CAST(TOTAL(amount) AS INTEGER) FROM tx WHERE type=? AND kind<>'ajuste' AND date>=? AND date<=?");
         List<String> args = new ArrayList<>();
         args.add(type);
         args.add(from.toString());
@@ -305,7 +305,7 @@ final class Db extends SQLiteOpenHelper {
 
     Map<String, Long> outByCategory(LocalDate from, LocalDate to) {
         Map<String, Long> m = new LinkedHashMap<>();
-        try (Cursor c = r().rawQuery("SELECT category, SUM(amount) s FROM tx WHERE type='out' AND kind<>'ajuste' AND date>=? AND date<=? GROUP BY category ORDER BY s DESC", a(from, to))) {
+        try (Cursor c = r().rawQuery("SELECT category, CAST(TOTAL(amount) AS INTEGER) s FROM tx WHERE type='out' AND kind<>'ajuste' AND date>=? AND date<=? GROUP BY category ORDER BY s DESC", a(from, to))) {
             while (c.moveToNext()) m.put(c.isNull(0) ? "Outros" : c.getString(0), c.getLong(1));
         }
         return m;
@@ -313,9 +313,13 @@ final class Db extends SQLiteOpenHelper {
 
     /** {quantidade, soma} de gastos do dia a dia abaixo de um limite. */
     long[] smallExpenses(LocalDate from, LocalDate to, long below) {
-        try (Cursor c = r().rawQuery("SELECT COUNT(*), COALESCE(SUM(amount),0) FROM tx WHERE type='out' AND kind='diaria' AND amount<? AND date>=? AND date<=?", a(below, from, to))) {
+        try (Cursor c = r().rawQuery("SELECT COUNT(*), CAST(TOTAL(amount) AS INTEGER) FROM tx WHERE type='out' AND kind='diaria' AND amount<? AND date>=? AND date<=?", a(below, from, to))) {
             return c.moveToFirst() ? new long[]{c.getLong(0), c.getLong(1)} : new long[]{0, 0};
         }
+    }
+
+    long txCount() {
+        return scalar("SELECT COUNT(*) FROM tx");
     }
 
     String firstTxDate() {

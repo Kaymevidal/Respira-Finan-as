@@ -27,10 +27,17 @@ final class Money {
 
     private Money() {}
 
-    /** 284760 -> "2.847,60" (sem sinal). */
+    /** Maior valor aceito num lançamento: R$ 999.999.999,99. Evita estouro nas somas. */
+    static final long MAX = 99_999_999_999L;
+    /** Retorno de {@link #parse} quando o valor passa de {@link #MAX}. */
+    static final long TOO_BIG = -2;
+    static final String MAX_LABEL = "R$ 999.999.999,99";
+
+    /** 284760 -> "2.847,60" (sem sinal). Exato para qualquer long. */
     static String num(long cents) {
+        BigDecimal v = BigDecimal.valueOf(cents).abs().movePointLeft(2);
         synchronized (F) {
-            return F.format(Math.abs(cents) / 100.0);
+            return F.format(v);
         }
     }
 
@@ -49,9 +56,13 @@ final class Money {
         return num(cents).replace(".", "");
     }
 
-    /** Aceita "86,40", "1.200", "1.200,50", "86.40", "R$ 50". Retorna -1 se inválido. */
+    /**
+     * Aceita "86,40", "1.200", "1.200,50", "86.40", "R$ 50".
+     * Retorna -1 se inválido (inclui sinal de menos) e {@link #TOO_BIG} se passar de {@link #MAX}.
+     */
     static long parse(String raw) {
         if (raw == null) return -1;
+        if (raw.trim().startsWith("-") || raw.trim().startsWith("−")) return -1;
         String s = raw.replaceAll("[^0-9,.]", "");
         if (s.isEmpty()) return -1;
         if (s.contains(",")) {
@@ -62,10 +73,16 @@ final class Money {
             if (dot >= 0 && (s.length() - dot - 1 == 3 || s.indexOf('.') != dot)) s = s.replace(".", "");
         }
         try {
-            return new BigDecimal(s).multiply(BigDecimal.valueOf(100)).setScale(0, RoundingMode.HALF_UP).longValueExact();
+            BigDecimal v = new BigDecimal(s).multiply(BigDecimal.valueOf(100)).setScale(0, RoundingMode.HALF_UP);
+            if (v.compareTo(BigDecimal.valueOf(MAX)) > 0) return TOO_BIG;
+            return v.longValueExact();
         } catch (Exception e) {
             return -1;
         }
+    }
+
+    static boolean tooBig(long cents) {
+        return cents > MAX;
     }
 
     static long cents(double reais) {

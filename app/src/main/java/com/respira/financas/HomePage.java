@@ -31,7 +31,7 @@ final class HomePage extends Page {
 
         // cabeçalho
         LinearLayout h = Ui.row(a);
-        h.addView(Ui.iconBox(a, R.drawable.ic_leaf, Ui.ACCENT, Ui.SURFACE, 38, 13, 19, Ui.ACCENT_BORDER_SOFT));
+        h.addView(Ui.iconBox(a, R.drawable.ic_leaf, Ui.INK, Ui.SURFACE, 38, 13, 19, Ui.ACCENT_BORDER_SOFT));
         LinearLayout hc = Ui.col(a);
         hc.setPadding(dp(12), 0, 0, 0);
         hc.addView(Ui.label(a, Money.weekdayLabel(f.today)));
@@ -57,7 +57,7 @@ final class HomePage extends Page {
         long bal = f.balance();
         LocalDate hz = f.horizon();
         long committed = f.committed(hz);
-        long avail = bal - committed;
+        long avail = Finance.minus(bal, committed);
         LinearLayout card = Ui.col(a);
         card.setBackground(Ui.ripple(Ui.SURFACE, 24, Ui.ACCENT_BORDER_SOFT));
         card.setPadding(dp(20), dp(18), dp(14), dp(16));
@@ -100,7 +100,7 @@ final class HomePage extends Page {
         cm.setPadding(0, dp(3), 0, 0);
         c2.addView(cm);
         r2.addView(c2, Ui.lpw());
-        r2.addView(Ui.serif(a, hidden ? "••••" : Money.brl(avail), 22, avail >= 0 ? Ui.ACCENT : Ui.WARN));
+        r2.addView(Ui.serif(a, hidden ? "••••" : Money.brl(avail), 22, avail >= 0 ? Ui.INK : Ui.WARN));
         card.addView(r2);
         Ui.onClick(card, () -> a.push(new AccountsPage(a)));
         col.addView(card, Ui.mt(16));
@@ -119,10 +119,13 @@ final class HomePage extends Page {
         col.addView(g1, Ui.mt(14));
         col.addView(g2, Ui.mt(10));
 
+        // lembrete de backup (o app não tem backup automático)
+        if (Backup.shouldRemind(a)) col.addView(backupCard(), Ui.mt(14));
+
         // extrato
         LinearLayout eh = Ui.row(a);
         eh.addView(Ui.text(a, "Extrato", 15, Ui.TEXT, 2), Ui.lpw());
-        TextView all = Ui.text(a, "Ver tudo", 12.5f, 0xFF5EEAD4, 2);
+        TextView all = Ui.text(a, "Ver tudo", 12.5f, Ui.LINK, 2);
         all.setPadding(dp(8), dp(6), 0, dp(6));
         Ui.onClick(all, () -> a.push(new StatementPage(a)));
         eh.addView(all);
@@ -153,12 +156,34 @@ final class HomePage extends Page {
         return sv;
     }
 
+    private View backupCard() {
+        LinearLayout card = Ui.col(a);
+        card.setBackground(Ui.shape(Ui.WARN_TINT, 18, 0));
+        card.setPadding(dp(16), dp(14), dp(16), dp(12));
+        card.addView(Ui.text(a, "Faça um backup dos seus dados", 14, Ui.WARN, 2));
+        TextView t = Ui.text(a, Backup.statusText(a) + " O Respira não tem backup automático: se o app for desinstalado "
+                + "ou o celular trocado, os dados podem se perder.", 12.5f, Ui.SUB, 0);
+        t.setLineSpacing(0, 1.2f);
+        t.setPadding(0, dp(4), 0, 0);
+        card.addView(t);
+        LinearLayout btns = Ui.row(a);
+        btns.addView(Ui.smallButton(a, "Fazer backup", true, () -> Backup.start(a)), Ui.lpw());
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+        lp.leftMargin = dp(8);
+        btns.addView(Ui.smallButton(a, "Depois", false, () -> {
+            Backup.snooze(a);
+            reload();
+        }), lp);
+        card.addView(btns, Ui.mt(10));
+        return card;
+    }
+
     private View tile(int icon, String title, String sub, boolean primary, int badge, Runnable click) {
         LinearLayout t = Ui.row(a);
         t.setMinimumHeight(dp(68));
         t.setPadding(dp(14), dp(10), dp(12), dp(10));
         t.setBackground(primary ? Ui.ripple(Ui.ACCENT_SOFT, 20, Ui.ACCENT_BORDER) : Ui.ripple(Ui.SURFACE, 20, Ui.BORDER));
-        t.addView(Ui.iconBox(a, icon, Ui.ACCENT, primary ? Ui.ACCENT_TINT : Ui.SURFACE2, 34, 12, 18, 0));
+        t.addView(Ui.iconBox(a, icon, Ui.INK, primary ? Ui.ACCENT_TINT : Ui.SURFACE2, 34, 12, 18, 0));
         LinearLayout c = Ui.col(a);
         c.setPadding(dp(11), 0, dp(4), 0);
         c.addView(Ui.oneLine(Ui.text(a, title, 13.5f, Ui.TEXT, 2)));
