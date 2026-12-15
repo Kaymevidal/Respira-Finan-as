@@ -43,9 +43,12 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        prefs = getSharedPreferences("respira", MODE_PRIVATE);
+        // o tema precisa ser escolhido antes de qualquer tela ser desenhada
+        Ui.apply(Ui.wantsDark(this, prefs.getString(Ui.PREF_THEME, Ui.THEME_AUTO)));
+        setTheme(Ui.dark ? R.style.Theme_Respira : R.style.Theme_Respira_Light);
         super.onCreate(savedInstanceState);
         Ui.init(this);
-        prefs = getSharedPreferences("respira", MODE_PRIVATE);
         if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
         getWindow().setStatusBarColor(Ui.BG);
         getWindow().setNavigationBarColor(Ui.NAV);
@@ -75,13 +78,44 @@ public class MainActivity extends Activity {
             return insets;
         });
         setContentView(root);
+        applySystemBarIcons();
 
-        showTab(0);
+        // ao recriar (troca de tema), volta para a mesma aba
+        showTab(savedInstanceState != null ? savedInstanceState.getInt("aba", 0) : 0);
         if (!prefs.getBoolean("onboarded", false)) Onboarding.show(this);
         Reminders.schedule(this);
-        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+        if (savedInstanceState == null && Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
         }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putInt("aba", tab);
+    }
+
+    /** Ícones da barra de status e de navegação: escuros no tema claro, claros no tema escuro. */
+    @SuppressWarnings("deprecation")
+    private void applySystemBarIcons() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            int mask = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            android.view.WindowInsetsController c = getWindow().getInsetsController();
+            if (c != null) c.setSystemBarsAppearance(Ui.dark ? 0 : mask, mask);
+        } else {
+            int flags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            View d = getWindow().getDecorView();
+            int cur = d.getSystemUiVisibility();
+            d.setSystemUiVisibility(Ui.dark ? cur & ~flags : cur | flags);
+        }
+    }
+
+    /** Muda o tema ("auto", "claro" ou "escuro") e redesenha o app. */
+    void setThemePref(String value) {
+        prefs.edit().putString(Ui.PREF_THEME, value).apply();
+        recreate();
     }
 
     // ------------------------------------------------------------ navegação
@@ -97,7 +131,7 @@ public class MainActivity extends Activity {
             boolean sel = i == tab;
             LinearLayout item = Ui.col(this);
             item.setGravity(Gravity.CENTER);
-            int color = sel ? Ui.ACCENT : Ui.MUTED;
+            int color = sel ? Ui.INK : Ui.MUTED;
             item.addView(Ui.icon(this, icons[i], color, 20));
             TextView t = Ui.text(this, labels[i], 10.5f, color, 2);
             t.setGravity(Gravity.CENTER);

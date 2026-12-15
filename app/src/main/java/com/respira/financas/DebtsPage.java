@@ -66,7 +66,7 @@ final class DebtsPage extends Page {
     private View row(Db.Purchase p, LocalDate today) {
         LinearLayout r = Ui.row(a);
         r.setPadding(dp(14), dp(12), dp(14), dp(12));
-        r.addView(Ui.iconBox(a, R.drawable.ic_card, p.done() ? Ui.MUTED : Ui.ACCENT, Ui.SURFACE2, 36, 12, 18, 0));
+        r.addView(Ui.iconBox(a, R.drawable.ic_card, p.done() ? Ui.MUTED : Ui.INK, Ui.SURFACE2, 36, 12, 18, 0));
         LinearLayout c = Ui.col(a);
         c.setPadding(dp(12), 0, dp(8), 0);
         c.addView(Ui.oneLine(Ui.text(a, p.description, 14, p.done() ? Ui.MUTED : Ui.TEXT, 2)));

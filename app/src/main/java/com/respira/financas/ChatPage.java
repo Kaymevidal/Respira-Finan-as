@@ -45,7 +45,7 @@ final class ChatPage extends Page {
         // cabeçalho
         LinearLayout h = Ui.row(a);
         h.setPadding(dp(20), dp(14), dp(10), dp(14));
-        h.addView(Ui.iconBox(a, R.drawable.ic_leaf, Ui.ACCENT, Ui.ACCENT_SOFT, 38, 13, 19, Ui.ACCENT_BORDER));
+        h.addView(Ui.iconBox(a, R.drawable.ic_leaf, Ui.INK, Ui.ACCENT_SOFT, 38, 13, 19, Ui.ACCENT_BORDER));
         LinearLayout hc = Ui.col(a);
         hc.setPadding(dp(12), 0, 0, 0);
         hc.addView(Ui.text(a, "Conversa com o Respira", 15, Ui.TEXT, 2));
@@ -91,7 +91,7 @@ final class ChatPage extends Page {
         LinearLayout ir = Ui.row(a);
         ir.setPadding(dp(20), dp(10), dp(20), dp(12));
         FrameLayout field = new FrameLayout(a);
-        field.setBackground(Ui.shape(Ui.SURFACE, 25, 0x14FFFFFF));
+        field.setBackground(Ui.shape(Ui.SURFACE, 25, Ui.BORDER_INPUT));
         input = new EditText(a);
         input.setHint("Escreva ou fale o que gastou...");
         input.setHintTextColor(Ui.MUTED);
@@ -229,7 +229,7 @@ final class ChatPage extends Page {
         card.setBackground(Ui.shape(Ui.ACCENT_SOFT, 20, Ui.ACCENT_BORDER));
         card.setPadding(dp(15), dp(15), dp(15), dp(13));
         LinearLayout top = Ui.row(a);
-        top.addView(Ui.iconBox(a, Ui.catIcon(pr.category, pr.income), Ui.ACCENT, Ui.ACCENT_TINT, 36, 13, 18, 0));
+        top.addView(Ui.iconBox(a, Ui.catIcon(pr.category, pr.income), Ui.INK, Ui.ACCENT_TINT, 36, 13, 18, 0));
         LinearLayout tc = Ui.col(a);
         tc.setPadding(dp(11), 0, dp(8), 0);
         tc.addView(Ui.oneLine(Ui.text(a, pr.title, 14, Ui.TEXT, 2)));
@@ -241,10 +241,10 @@ final class ChatPage extends Page {
         card.addView(top);
 
         LinearLayout btns = Ui.row(a);
-        TextView status = Ui.text(a, "Nada é salvo sem você tocar em confirmar.", 11, 0xFF91A9A4, 0);
+        TextView status = Ui.text(a, "Nada é salvo sem você tocar em confirmar.", 11, Ui.MUTED, 0);
         Runnable done = () -> {
             btns.removeAllViews();
-            TextView ok = Ui.text(a, "✓  Salvo", 13, Ui.ACCENT, 2);
+            TextView ok = Ui.text(a, "✓  Salvo", 13, Ui.INK, 2);
             ok.setPadding(0, dp(4), 0, 0);
             btns.addView(ok);
             status.setVisibility(View.GONE);

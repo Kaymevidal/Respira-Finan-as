@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Tema escuro. As cores das telas vêm de Ui.java; aqui ficam só as da janela e dos diálogos do sistema. -->
     <style name="Theme.Respira" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:colorBackground">@color/bg</item>
@@ -17,5 +18,26 @@
         <item name="android:colorAccent">@color/accent</item>
         <item name="android:colorBackground">@color/surface</item>
         <item name="android:textColorPrimary">@color/text</item>
+    </style>
+
+    <!-- Tema claro -->
+    <style name="Theme.Respira.Light" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/bg_light</item>
+        <item name="android:colorBackground">@color/bg_light</item>
+        <item name="android:colorPrimary">@color/accent_ink_light</item>
+        <item name="android:colorPrimaryDark">@color/bg_light</item>
+        <item name="android:colorAccent">@color/accent_ink_light</item>
+        <item name="android:statusBarColor">@color/bg_light</item>
+        <item name="android:navigationBarColor">@color/surface_light</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:textColorPrimary">@color/text_light</item>
+        <item name="android:alertDialogTheme">@style/Dialog.Respira.Light</item>
+        <item name="android:datePickerDialogTheme">@style/Dialog.Respira.Light</item>
+    </style>
+
+    <style name="Dialog.Respira.Light" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">@color/accent_ink_light</item>
+        <item name="android:colorBackground">@color/surface_light</item>
+        <item name="android:textColorPrimary">@color/text_light</item>
     </style>
 </resources>
