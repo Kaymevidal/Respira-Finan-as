@@ -1,5 +1,7 @@
 # Respira Finanças
 
+<p align="center"><img src="docs/downloads.svg" alt="20+ downloads" width="300"></p>
+
 App Android para organizar o dinheiro do dia a dia: contas e carteiras, gastos, contas fixas com lembrete de vencimento, compras parceladas e um assistente no chat que entende **voz** e texto em português, ajuda a decidir compras e lembra da sua vida financeira.
 
 Tudo roda **no aparelho**: sem conta, sem servidor e sem API de IA.
@@ -9,9 +11,11 @@ Tudo roda **no aparelho**: sem conta, sem servidor e sem API de IA.
 
 ## Download
 
-**[⬇ Baixar Respira v1.0.1 (APK, 116 KB)](https://github.com/Kaymevidal/Respira-Finan-as/raw/main/release/Respira-v1.0.1.apk)**
+**[⬇ Baixar Respira v1.0.2 (APK, 119 KB)](https://github.com/Kaymevidal/Respira-Finan-as/raw/main/release/Respira-v1.0.2.apk)**
 
-SHA-256 do APK: `13b64e5329cf234667826f0d26d08d38ffcbdc042a8db357fb743fecad1caf4b`
+SHA-256 do APK: `184e3e63dbd852b17b1ae1f0bb30c2543512e3a6da4c409504e0bc4ef16597e6`
+
+Novidades da v1.0.2: tema claro e escuro em verde (Ajustes › Aparência › Tema). Quem já tem a v1.0.1 instala por cima normalmente.
 
 Requer Android 8.0 ou mais recente. Para instalar:
 
@@ -19,10 +23,10 @@ Requer Android 8.0 ou mais recente. Para instalar:
 2. Abra o arquivo e permita "instalar apps desconhecidos" para o navegador ou gerenciador de arquivos, se o Android pedir.
 3. Na primeira abertura, o app pergunta seu nome, saldo atual, renda e dia do pagamento (tudo opcional).
 
-> **Vindo da v1.0.0? Faça um backup antes.** A v1.0.0 foi assinada com uma chave de desenvolvimento e a v1.0.1 com a chave definitiva do projeto, por isso o Android **não instala a v1.0.1 por cima**. Faça assim, uma única vez:
+> **Vindo da v1.0.0? Faça um backup antes.** A v1.0.0 foi assinada com uma chave de desenvolvimento e as versões a partir da v1.0.1 com a chave definitiva do projeto, por isso o Android **não instala a versão nova por cima da v1.0.0**. Faça assim, uma única vez:
 > 1. Na versão atual, use **Ajustes › Fazer backup** e guarde o arquivo.
 > 2. Desinstale o Respira (isso apaga os dados do celular, por isso o backup).
-> 3. Instale a v1.0.1.
+> 3. Instale a versão nova.
 > 4. Use **Ajustes › Restaurar backup** e escolha o arquivo.
 >
 > Da v1.0.1 em diante, as novas versões instalam por cima normalmente.
@@ -31,19 +35,12 @@ Requer Android 8.0 ou mais recente. Para instalar:
 
 ## Telas
 
-As imagens abaixo foram capturadas do app rodando num Android 15, com dados de exemplo.
-
-| Início | Novo lançamento | Contas fixas | Dívidas e parcelas |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/inicio.png" width="200"> | <img src="docs/screenshots/lancamento.png" width="200"> | <img src="docs/screenshots/contas-fixas.png" width="200"> | <img src="docs/screenshots/dividas.png" width="200"> |
-
-| Chat: lançar falando | Chat: vale a pena parcelar? | Chat: quanto posso gastar | Para onde foi |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/chat-lancamento.png" width="200"> | <img src="docs/screenshots/chat-parcelamento.png" width="200"> | <img src="docs/screenshots/chat-quanto-posso.png" width="200"> | <img src="docs/screenshots/para-onde-foi.png" width="200"> |
-
-| Memória do assistente | Ajustes | Lembrete de vencimento |
-|:---:|:---:|:---:|
-| <img src="docs/screenshots/memoria.png" width="200"> | <img src="docs/screenshots/ajustes.png" width="200"> | <img src="docs/screenshots/lembrete.png" width="200"> |
+<p align="center">
+  <img src="docs/screenshots/inicio.png" alt="Tela inicial" width="200">
+  <img src="docs/screenshots/chat.png" alt="Chat com o assistente" width="200">
+  <img src="docs/screenshots/lancamento.png" alt="Novo lançamento" width="200">
+  <img src="docs/screenshots/inicio-escuro.png" alt="Tela inicial no tema escuro" width="200">
+</p>
 
 ## Funcionalidades
 
@@ -57,6 +54,7 @@ As imagens abaixo foram capturadas do app rodando num Android 15, com dados de e
 - **Para onde foi**: resumo do mês com entradas, saídas, resultado, gastos por categoria, comparação com o mês anterior e uma dica.
 - **Lembretes de vencimento**: notificação diária às 9h com as contas e parcelas que vencem nos próximos dias (antecedência configurável) e as atrasadas.
 - **Backup manual e exportação**: exporta CSV (abre no Excel ou Planilhas) e salva ou restaura **manualmente** um arquivo com o banco inteiro. Não existe backup automático. O app lembra de fazer backup se o último tiver mais de 30 dias.
+- **Tema claro e escuro**: verde claro e branco no tema claro, verde escuro no tema escuro. Em Ajustes › Aparência › Tema dá para escolher Claro, Escuro ou Automático (segue o modo do celular).
 
 ### Assistente no chat
 - **Fale ou escreva**: o botão de microfone usa o reconhecimento de voz do próprio Android, em português.
