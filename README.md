@@ -9,7 +9,9 @@ Tudo roda **no aparelho**: sem conta, sem servidor e sem API de IA.
 
 ## Download
 
-**[⬇ Baixar Respira v1.0.0 (APK, 116 KB)](https://github.com/Kaymevidal/Respira-Finan-as/raw/main/release/Respira-v1.0.0.apk)**
+**[⬇ Baixar Respira v1.0.1 (APK, 116 KB)](https://github.com/Kaymevidal/Respira-Finan-as/raw/main/release/Respira-v1.0.1.apk)**
+
+SHA-256 do APK: `13b64e5329cf234667826f0d26d08d38ffcbdc042a8db357fb743fecad1caf4b`
 
 Requer Android 8.0 ou mais recente. Para instalar:
 
@@ -17,7 +19,15 @@ Requer Android 8.0 ou mais recente. Para instalar:
 2. Abra o arquivo e permita "instalar apps desconhecidos" para o navegador ou gerenciador de arquivos, se o Android pedir.
 3. Na primeira abertura, o app pergunta seu nome, saldo atual, renda e dia do pagamento (tudo opcional).
 
-> O APK é assinado com uma chave de desenvolvimento, por isso o Play Protect pode mostrar um aviso de "app não verificado". Para instalar uma versão nova por cima, ela precisa ser assinada com a mesma chave.
+> **Vindo da v1.0.0? Faça um backup antes.** A v1.0.0 foi assinada com uma chave de desenvolvimento e a v1.0.1 com a chave definitiva do projeto, por isso o Android **não instala a v1.0.1 por cima**. Faça assim, uma única vez:
+> 1. Na versão atual, use **Ajustes › Fazer backup** e guarde o arquivo.
+> 2. Desinstale o Respira (isso apaga os dados do celular, por isso o backup).
+> 3. Instale a v1.0.1.
+> 4. Use **Ajustes › Restaurar backup** e escolha o arquivo.
+>
+> Da v1.0.1 em diante, as novas versões instalam por cima normalmente.
+>
+> O APK não vem da Play Store, então o Play Protect pode mostrar um aviso de "app não verificado". O certificado de assinatura do Respira tem SHA-256 `6d96c87112a6a24fd78b98c6e5b6a9e4fa29dae9ee64236fb2b3332b54988bd6`.
 
 ## Telas
 
