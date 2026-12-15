@@ -121,7 +121,16 @@ final class Finance {
     }
 
     long available() {
-        return balance() - committed(horizon());
+        return minus(balance(), committed(horizon()));
+    }
+
+    /** a - b sem dar a volta no limite do long (dados antigos podem ter valores enormes). */
+    static long minus(long a, long b) {
+        try {
+            return Math.subtractExact(a, b);
+        } catch (ArithmeticException e) {
+            return b > 0 ? Long.MIN_VALUE : Long.MAX_VALUE;
+        }
     }
 
     long daysToHorizon() {

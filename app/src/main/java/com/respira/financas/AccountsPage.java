@@ -63,11 +63,12 @@ final class AccountsPage extends Page {
     private void adjust(Db.Account acc) {
         Form f = new Form(a, "Ajustar saldo");
         f.note("Saldo no app: " + Money.brl(acc.balance) + ". Digite o saldo real de " + acc.name + " hoje; eu lanço a diferença como ajuste.");
-        EditText val = f.input("Saldo real (R$)", "", Form.MONEY);
+        EditText val = f.input("Saldo real (R$). Negativo: comece com -", "", Form.MONEY | android.text.InputType.TYPE_NUMBER_FLAG_SIGNED);
         f.show("Ajustar", form -> {
             String raw = Form.str(val);
-            boolean neg = raw.startsWith("-");
-            long v = Form.money(val);
+            boolean neg = raw.startsWith("-") || raw.startsWith("−");
+            long v = neg ? Money.parse(raw.substring(1)) : Form.money(val);
+            if (v == Money.TOO_BIG) val.setError("O valor máximo é " + Money.MAX_LABEL);
             if (v < 0) return Form.error(a, val, "Digite o saldo");
             if (neg) v = -v;
             long diff = v - acc.balance;
@@ -95,7 +96,9 @@ final class AccountsPage extends Page {
         f.show(isNew ? "Criar" : "Salvar", form -> {
             String n = Form.str(name);
             if (n.isEmpty()) return Form.error(a, name, "Dê um nome");
-            if (isNew) db.addAccount(n, type.selected, Math.max(0, Form.money(bal)));
+            long b = isNew ? Form.money(bal) : 0;
+            if (b == Money.TOO_BIG) return Form.error(a, bal, "");
+            if (isNew) db.addAccount(n, type.selected, Math.max(0, b));
             else {
                 existing.name = n;
                 existing.type = type.selected;

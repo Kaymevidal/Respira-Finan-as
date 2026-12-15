@@ -31,7 +31,7 @@ final class StatementPage extends Page {
         t.setGravity(Gravity.CENTER);
         nav.addView(t, Ui.lpw());
         boolean canNext = month.isBefore(YearMonth.now());
-        nav.addView(Ui.iconButton(a, R.drawable.ic_chevron, canNext ? Ui.SUB : 0x33FFFFFF, "Próximo mês", () -> {
+        nav.addView(Ui.iconButton(a, R.drawable.ic_chevron, canNext ? Ui.SUB : Ui.DISABLED, "Próximo mês", () -> {
             if (canNext) {
                 month = month.plusMonths(1);
                 reload();
