@@ -80,7 +80,7 @@ abstract class Page {
         TextView tt = Ui.text(a, title, 18, Ui.TEXT, 2);
         tt.setPadding(dp(4), 0, 0, 0);
         h.addView(Ui.oneLine(tt), Ui.lpw());
-        if (actionIcon != 0) h.addView(Ui.iconButton(a, actionIcon, Ui.ACCENT, actionDesc, action));
+        if (actionIcon != 0) h.addView(Ui.iconButton(a, actionIcon, Ui.INK, actionDesc, action));
         col.addView(h);
         ScrollView sv = new ScrollView(a);
         sv.setFillViewport(true);
@@ -140,7 +140,7 @@ abstract class Page {
         r.setPadding(0, dp(8), 0, dp(8));
         if (line) r.setBackground(topLine());
         boolean in = t.in();
-        r.addView(Ui.iconBox(a, Ui.catIcon(t.category, in), in ? Ui.ACCENT : Ui.SUB, in ? Ui.ACCENT_TINT : Ui.SURFACE2, 38, 13, 18, 0));
+        r.addView(Ui.iconBox(a, Ui.catIcon(t.category, in), in ? Ui.INK : Ui.SUB, in ? Ui.ACCENT_TINT : Ui.SURFACE2, 38, 13, 18, 0));
         LinearLayout c = Ui.col(a);
         c.setPadding(dp(12), 0, dp(8), 0);
         c.addView(Ui.oneLine(Ui.text(a, t.description.isEmpty() ? t.category : t.description, 14, Ui.TEXT, 2)));
@@ -165,7 +165,7 @@ abstract class Page {
         }
         c.addView(sub);
         r.addView(c, Ui.lpw());
-        r.addView(Ui.text(a, Money.signed(t.amount, in), 14.5f, in ? Ui.ACCENT : Ui.TEXT, 2));
+        r.addView(Ui.text(a, Money.signed(t.amount, in), 14.5f, in ? Ui.INK : Ui.TEXT, 2));
         Ui.onClick(r, () -> a.push(new TxEditorPage(a, t, null)));
         return r;
     }

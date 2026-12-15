@@ -29,7 +29,7 @@ final class SettingsPage extends Page {
         LinearLayout prof = Ui.row(a);
         prof.setBackground(Ui.ripple(Ui.SURFACE, 22, Ui.BORDER));
         prof.setPadding(dp(15), dp(15), dp(15), dp(15));
-        TextView ini = Ui.serif(a, nome != null && !nome.isEmpty() ? nome.substring(0, 1).toUpperCase(Money.BR) : "R", 19, Ui.ACCENT);
+        TextView ini = Ui.serif(a, nome != null && !nome.isEmpty() ? nome.substring(0, 1).toUpperCase(Money.BR) : "R", 19, Ui.INK);
         ini.setGravity(Gravity.CENTER);
         ini.setBackground(Ui.shape(Ui.ACCENT_SOFT, 16, Ui.ACCENT_BORDER));
         prof.addView(ini, new LinearLayout.LayoutParams(dp(46), dp(46)));
@@ -84,6 +84,19 @@ final class SettingsPage extends Page {
         ai.addView(switchRow(R.drawable.ic_check, "Confirmar antes de salvar", "o assistente nunca lança sozinho", a.prefs.getBoolean("confirmar", true),
                 on -> a.prefs.edit().putBoolean("confirmar", on).apply()));
         c.addView(ai, Ui.mt(9));
+
+        // aparência
+        c.addView(Ui.label(a, "Aparência"), Ui.mt(20));
+        LinearLayout look = Ui.card(a);
+        String theme = a.prefs.getString(Ui.PREF_THEME, Ui.THEME_AUTO);
+        String[] themeValues = {Ui.THEME_AUTO, Ui.THEME_LIGHT, Ui.THEME_DARK};
+        String[] themeNames = {"Automático (igual ao celular)", "Claro", "Escuro"};
+        String themeNow = Ui.THEME_LIGHT.equals(theme) ? "Claro" : Ui.THEME_DARK.equals(theme) ? "Escuro" : "Automático";
+        look.addView(Ui.listRow(a, R.drawable.ic_eye, "Tema", Ui.THEME_AUTO.equals(theme) ? "segue o modo claro ou escuro do celular" : null, themeNow, () ->
+                Form.choose(a, "Tema do app", themeNames, i -> {
+                    if (!themeValues[i].equals(theme)) a.setThemePref(themeValues[i]);
+                })));
+        c.addView(look, Ui.mt(9));
 
         // dados
         c.addView(Ui.label(a, "Dados e app"), Ui.mt(20));

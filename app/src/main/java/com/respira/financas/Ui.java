@@ -23,14 +23,60 @@ import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
 
-/** Paleta e componentes visuais do protótipo (tema escuro, acento verde-água). */
+/** Paleta e componentes visuais. Dois temas: claro (branco e verde claro) e escuro (verde escuro). */
 final class Ui {
-    static final int BG = 0xFF0B1211, SURFACE = 0xFF121D1C, SURFACE2 = 0xFF1B2927, ACCENT = 0xFF2DD4BF,
-            ACCENT_SOFT = 0xFF16302C, ACCENT_TINT = 0x292DD4BF, ACCENT_NAV = 0x1A2DD4BF, TEXT = 0xFFEAF2F0, TEXT2 = 0xFFDCE8E5,
-            SUB = 0xFFA7BDB8, MUTED = 0xFF7E938F, WARN = 0xFFF5A97F, WARN_TINT = 0x24F5A97F, DANGER = 0xFFF87171,
-            NAV = 0xFF0E1817, LIGHT = 0xFFDCF3EF, ON_LIGHT = 0xFF07201D, ON_ACCENT = 0xFF04201C, TRACK = 0xFF1D2D2A,
-            TRACK_FILL = 0xFF3F5A55, LINE = 0x0DFFFFFF, BORDER = 0x0FFFFFFF, BORDER2 = 0x17FFFFFF,
-            ACCENT_BORDER = 0x472DD4BF, ACCENT_BORDER_SOFT = 0x242DD4BF, HANDLE = 0xFF2B3A37;
+    /*
+     * ACCENT é o verde de preenchimento (botões, barras, interruptores).
+     * INK é o verde usado em texto e ícones sobre o fundo: no tema claro ele é mais escuro,
+     * porque verde claro sobre branco fica ilegível.
+     */
+    static int BG, SURFACE, SURFACE2, ACCENT, ACCENT_SOFT, ACCENT_TINT, ACCENT_NAV, INK, LINK, TEXT, TEXT2,
+            SUB, MUTED, WARN, WARN_TINT, DANGER, NAV, LIGHT, ON_LIGHT, ON_ACCENT, TRACK, TRACK_FILL, TRACK_OFF,
+            LINE, BORDER, BORDER2, BORDER3, BORDER_INPUT, DISABLED, ACCENT_BORDER, ACCENT_BORDER_SOFT, HANDLE,
+            RIPPLE, RIPPLE_SOFT;
+    static boolean dark;
+
+    static final String PREF_THEME = "tema";
+    static final String THEME_AUTO = "auto", THEME_LIGHT = "claro", THEME_DARK = "escuro";
+
+    static {
+        apply(true);
+    }
+
+    /** Escolhe o tema pela preferência do usuário; em "auto", segue o modo do aparelho. */
+    static boolean wantsDark(Context c, String pref) {
+        if (THEME_DARK.equals(pref)) return true;
+        if (THEME_LIGHT.equals(pref)) return false;
+        int night = c.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+        return night == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    static void apply(boolean isDark) {
+        dark = isDark;
+        if (isDark) {
+            BG = 0xFF0A120D; SURFACE = 0xFF111C15; SURFACE2 = 0xFF19281F; NAV = 0xFF0D1711;
+            ACCENT = 0xFF4ADE80; ACCENT_SOFT = 0xFF143222; ACCENT_TINT = 0x294ADE80; ACCENT_NAV = 0x1A4ADE80;
+            INK = 0xFF4ADE80; LINK = 0xFF86EFAC; ON_ACCENT = 0xFF052E16;
+            TEXT = 0xFFEAF4EE; TEXT2 = 0xFFDCEAE1; SUB = 0xFFA6BDAE; MUTED = 0xFF7F9586;
+            WARN = 0xFFF5A97F; WARN_TINT = 0x24F5A97F; DANGER = 0xFFF87171;
+            LIGHT = 0xFFDCF7E6; ON_LIGHT = 0xFF06200F;
+            TRACK = 0xFF1C2C22; TRACK_FILL = 0xFF3F5A49; TRACK_OFF = 0xFF22332A; HANDLE = 0xFF2B3A31;
+            LINE = 0x0DFFFFFF; BORDER = 0x0FFFFFFF; BORDER2 = 0x17FFFFFF; BORDER3 = 0x1FFFFFFF; BORDER_INPUT = 0x14FFFFFF;
+            DISABLED = 0x33FFFFFF; ACCENT_BORDER = 0x474ADE80; ACCENT_BORDER_SOFT = 0x244ADE80;
+            RIPPLE = 0x22FFFFFF; RIPPLE_SOFT = 0x14FFFFFF;
+        } else {
+            BG = 0xFFF5FAF6; SURFACE = 0xFFFFFFFF; SURFACE2 = 0xFFEBF5EE; NAV = 0xFFFFFFFF;
+            ACCENT = 0xFF4ADE80; ACCENT_SOFT = 0xFFDCFCE7; ACCENT_TINT = 0x334ADE80; ACCENT_NAV = 0x264ADE80;
+            INK = 0xFF15803D; LINK = 0xFF15803D; ON_ACCENT = 0xFF052E16;
+            TEXT = 0xFF0F1F16; TEXT2 = 0xFF1F3328; SUB = 0xFF4A6354; MUTED = 0xFF5F7467;
+            WARN = 0xFFC2410C; WARN_TINT = 0x1FEA580C; DANGER = 0xFFDC2626;
+            LIGHT = 0xFF166534; ON_LIGHT = 0xFFFFFFFF;
+            TRACK = 0xFFE2EEE6; TRACK_FILL = 0xFF9DB8A6; TRACK_OFF = 0xFFC9D8CE; HANDLE = 0xFFCBD9D0;
+            LINE = 0x14000000; BORDER = 0x1A000000; BORDER2 = 0x24000000; BORDER3 = 0x2E000000; BORDER_INPUT = 0x1F000000;
+            DISABLED = 0x40000000; ACCENT_BORDER = 0x8022C55E; ACCENT_BORDER_SOFT = 0x4D22C55E;
+            RIPPLE = 0x1F000000; RIPPLE_SOFT = 0x14000000;
+        }
+    }
 
     static float density = 3f;
     static Typeface SERIF, MEDIUM, BOLD, REGULAR;
@@ -60,7 +106,7 @@ final class Ui {
     }
 
     static Drawable ripple(int fill, float radius, int stroke) {
-        return new RippleDrawable(ColorStateList.valueOf(0x22FFFFFF), shape(fill, radius, stroke), shape(0xFFFFFFFF, radius, 0));
+        return new RippleDrawable(ColorStateList.valueOf(RIPPLE), shape(fill, radius, stroke), shape(0xFFFFFFFF, radius, 0));
     }
 
     static void onClick(View v, Runnable r) {
@@ -196,7 +242,7 @@ final class Ui {
 
     static FrameLayout iconButton(Context c, int res, int color, String desc, Runnable r) {
         FrameLayout f = new FrameLayout(c);
-        f.setBackground(new RippleDrawable(ColorStateList.valueOf(0x22FFFFFF), null, null));
+        f.setBackground(new RippleDrawable(ColorStateList.valueOf(RIPPLE), null, null));
         ImageView iv = new ImageView(c);
         iv.setImageResource(res);
         iv.setColorFilter(color);
@@ -240,7 +286,7 @@ final class Ui {
 
     static void styleChip(TextView t, boolean sel) {
         t.setBackground(sel ? ripple(ACCENT_SOFT, 17, 0) : ripple(0x00000000, 17, BORDER2));
-        t.setTextColor(sel ? ACCENT : SUB);
+        t.setTextColor(sel ? INK : SUB);
         t.setTypeface(sel ? BOLD : MEDIUM);
     }
 
@@ -289,7 +335,7 @@ final class Ui {
         t.setGravity(Gravity.CENTER);
         t.setMinHeight(dp(40));
         t.setPadding(dp(16), 0, dp(16), 0);
-        t.setBackground(primary ? ripple(ACCENT, 14, 0) : ripple(0x00000000, 14, 0x1FFFFFFF));
+        t.setBackground(primary ? ripple(ACCENT, 14, 0) : ripple(0x00000000, 14, BORDER3));
         onClick(t, r);
         return t;
     }
@@ -315,7 +361,7 @@ final class Ui {
         s.setChecked(on);
         int[][] states = {{android.R.attr.state_checked}, {}};
         s.setThumbTintList(new ColorStateList(states, new int[]{ON_ACCENT, MUTED}));
-        s.setTrackTintList(new ColorStateList(states, new int[]{ACCENT, 0xFF24332F}));
+        s.setTrackTintList(new ColorStateList(states, new int[]{ACCENT, TRACK_OFF}));
         s.setTrackTintMode(android.graphics.PorterDuff.Mode.SRC);
         return s;
     }
@@ -347,7 +393,7 @@ final class Ui {
         r.setPadding(dp(15), dp(10), dp(15), dp(10));
         r.setMinimumHeight(dp(56));
         if (iconRes != 0) {
-            FrameLayout ib = iconBox(c, iconRes, ACCENT, SURFACE2, 32, 11, 17, 0);
+            FrameLayout ib = iconBox(c, iconRes, INK, SURFACE2, 32, 11, 17, 0);
             r.addView(ib);
         }
         LinearLayout tc = col(c);
@@ -366,7 +412,7 @@ final class Ui {
         }
         if (click != null) {
             r.addView(icon(c, R.drawable.ic_chevron, MUTED, 17));
-            r.setBackground(new RippleDrawable(ColorStateList.valueOf(0x14FFFFFF), null, shape(0xFFFFFFFF, 20, 0)));
+            r.setBackground(new RippleDrawable(ColorStateList.valueOf(RIPPLE_SOFT), null, shape(0xFFFFFFFF, 20, 0)));
             onClick(r, click);
         }
         return r;

@@ -109,7 +109,7 @@ final class TxEditorPage extends Page {
         amountField.setTypeface(Ui.SERIF);
         amountField.setTextColor(Ui.TEXT);
         amountField.setHint("0,00");
-        amountField.setHintTextColor(0xFF3F5A55);
+        amountField.setHintTextColor(Ui.TRACK_FILL);
         amountField.setBackground(null);
         amountField.setGravity(Gravity.CENTER);
         amountField.setMinWidth(dp(120));
@@ -171,7 +171,7 @@ final class TxEditorPage extends Page {
 
         LinearLayout dr = Ui.row(a);
         dr.setPadding(0, dp(10), 0, dp(10));
-        dr.addView(Ui.iconBox(a, R.drawable.ic_calendar, Ui.ACCENT, Ui.SURFACE2, 34, 12, 17, 0));
+        dr.addView(Ui.iconBox(a, R.drawable.ic_calendar, Ui.INK, Ui.SURFACE2, 34, 12, 17, 0));
         dateText = Ui.text(a, Money.longDate(date), 13.5f, Ui.TEXT, 1);
         dateText.setPadding(dp(12), 0, 0, 0);
         dr.addView(dateText, Ui.lpw());

@@ -31,7 +31,7 @@ final class SummaryPage extends Page {
         long diarias = db.sum("out", "diaria", null, from, to);
 
         LinearLayout cards = Ui.row(a);
-        cards.addView(stat("Entrou", Money.brl(in), Ui.ACCENT), Ui.lpw());
+        cards.addView(stat("Entrou", Money.brl(in), Ui.INK), Ui.lpw());
         cards.addView(Ui.space(a, 1), new LinearLayout.LayoutParams(dp(10), 1));
         cards.addView(stat("Saiu", Money.brl(out), Ui.TEXT), Ui.lpw());
         body.addView(cards, Ui.mt(14));
@@ -40,7 +40,7 @@ final class SummaryPage extends Page {
         res.setPadding(dp(18), dp(14), dp(18), dp(14));
         LinearLayout rr = Ui.row(a);
         rr.addView(Ui.text(a, "Resultado do mês", 13.5f, Ui.SUB, 1), Ui.lpw());
-        rr.addView(Ui.serif(a, (in - out >= 0 ? "+ " : "− ") + Money.brl(Math.abs(in - out)), 20, in - out >= 0 ? Ui.ACCENT : Ui.WARN));
+        rr.addView(Ui.serif(a, (in - out >= 0 ? "+ " : "− ") + Money.brl(Math.abs(in - out)), 20, in - out >= 0 ? Ui.INK : Ui.WARN));
         res.addView(rr);
         TextView split = Ui.text(a, "Fixas e parcelas: " + Money.brl(fixas) + " · Dia a dia: " + Money.brl(diarias), 12, Ui.MUTED, 0);
         split.setPadding(0, dp(8), 0, 0);
@@ -102,7 +102,7 @@ final class SummaryPage extends Page {
                 tt.setLineSpacing(0, 1.3f);
                 tt.setPadding(0, dp(8), 0, dp(8));
                 tip.addView(tt);
-                TextView more = Ui.text(a, "Ver mais dicas no Chat", 12.5f, 0xFF5EEAD4, 2);
+                TextView more = Ui.text(a, "Ver mais dicas no Chat", 12.5f, Ui.LINK, 2);
                 Ui.onClick(more, () -> a.openChat("Me dá dicas para poupar"));
                 tip.addView(more);
                 body.addView(tip, Ui.mt(18));
@@ -122,7 +122,7 @@ final class SummaryPage extends Page {
         t.setGravity(Gravity.CENTER);
         r.addView(t, Ui.lpw());
         boolean canNext = month.isBefore(YearMonth.now());
-        r.addView(Ui.iconButton(a, R.drawable.ic_chevron, canNext ? Ui.SUB : 0x33FFFFFF, "Próximo mês", () -> {
+        r.addView(Ui.iconButton(a, R.drawable.ic_chevron, canNext ? Ui.SUB : Ui.DISABLED, "Próximo mês", () -> {
             if (canNext) {
                 month = month.plusMonths(1);
                 reload();
