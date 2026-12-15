@@ -381,6 +381,10 @@ final class Assistant {
         Map<String, String> orig = origMap(raw);
         List<Num> nums = numbers(t);
         Num amount = first(nums, "amount");
+        for (Num x : nums) {
+            if ("amount".equals(x.kind) && Money.tooBig(Money.cents(x.v)))
+                return r.say("Esse valor passa do limite do app (" + Money.MAX_LABEL + "). Confere o número e me fala de novo?");
+        }
 
         // resposta a uma pergunta pendente (dia do vencimento)
         if (pendingBill != null) {
@@ -1035,7 +1039,7 @@ final class Assistant {
 
     Reply help(Reply r) {
         String nome = db.mem("nome");
-        r.say("Oi" + (nome != null ? ", " + nome : "") + "! Eu anoto seus gastos, cuido dos vencimentos e te ajudo a decidir compras. Tudo fica no seu celular.");
+        r.say("Oi" + (nome != null ? ", " + nome : "") + "! Eu anoto seus gastos, cuido dos vencimentos e te ajudo a decidir compras. Seus dados ficam no seu celular. Se usar o microfone, o ditado é feito pelo serviço de voz do celular, que pode usar a internet.");
         r.say("Experimente falar ou escrever:\n• \"gastei 32 no almoço\"\n• \"recebi 1500 do freela\"\n• \"conta fixa internet 99,90 vence dia 10\"\n• \"comprei uma TV de 2400 em 12x\"\n• \"vale a pena parcelar um celular de 3000 em 10x?\"\n• \"quanto posso gastar hoje?\"\n• \"meu salário é 3000 e recebo dia 5\"\n• \"lembre que o IPVA vence em janeiro\"");
         return r;
     }

@@ -33,7 +33,36 @@ abstract class Page {
 
     void reload() {
         host.removeAllViews();
-        host.addView(create(), -1, -1);
+        View v;
+        try {
+            v = create();
+        } catch (RuntimeException e) {
+            // nunca deixar uma tela derrubar o app: mostra a recuperação com acesso ao backup
+            v = recovery(e);
+        }
+        host.addView(v, -1, -1);
+    }
+
+    /** Tela mostrada quando outra tela falha ao montar (ex.: dado inválido no banco). */
+    private View recovery(RuntimeException e) {
+        android.widget.ScrollView sv = new android.widget.ScrollView(a);
+        android.widget.LinearLayout c = Ui.col(a);
+        c.setPadding(dp(24), dp(40), dp(24), dp(24));
+        sv.addView(c);
+        c.addView(Ui.text(a, "Não consegui abrir esta tela", 20, Ui.TEXT, 2));
+        android.widget.TextView msg = Ui.text(a, "Algum dado salvo impediu a montagem da tela. Seus dados não foram apagados. "
+                + "Faça um backup agora e, se o problema continuar, confira os últimos lançamentos no Extrato.", 14, Ui.SUB, 0);
+        msg.setLineSpacing(0, 1.25f);
+        c.addView(msg, Ui.mt(10));
+        c.addView(Ui.button(a, "Fazer backup", true, () ->
+                a.createDocument("application/octet-stream", "respira-backup-" + MainActivity.fileStamp() + ".db", MainActivity.REQ_BACKUP)), Ui.mt(24));
+        c.addView(Ui.button(a, "Exportar CSV", false, () ->
+                a.createDocument("text/csv", "respira-" + MainActivity.fileStamp() + ".csv", MainActivity.REQ_EXPORT)), Ui.mt(10));
+        c.addView(Ui.button(a, "Abrir o Extrato", false, () -> a.push(new StatementPage(a))), Ui.mt(10));
+        android.widget.TextView detail = Ui.text(a, "Detalhe técnico: " + e.getClass().getSimpleName()
+                + (e.getMessage() != null ? ": " + e.getMessage() : ""), 11.5f, Ui.MUTED, 0);
+        c.addView(detail, Ui.mt(20));
+        return sv;
     }
 
     abstract View create();

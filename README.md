@@ -4,6 +4,9 @@ App Android para organizar o dinheiro do dia a dia: contas e carteiras, gastos, 
 
 Tudo roda **no aparelho**: sem conta, sem servidor e sem API de IA.
 
+> ⚠️ **O Respira ainda está em desenvolvimento.** Ele não tem login, backup automático nem sincronização.
+> Antes de guardar informações financeiras importantes, leia [Limitações atuais e cuidados importantes](#limitações-atuais-e-cuidados-importantes).
+
 ## Download
 
 **[⬇ Baixar Respira v1.0.0 (APK, 116 KB)](https://github.com/Kaymevidal/Respira-Finan-as/raw/main/release/Respira-v1.0.0.apk)**
@@ -43,7 +46,7 @@ As imagens abaixo foram capturadas do app rodando num Android 15, com dados de e
 - **Dívidas e parcelas**: compras parceladas com progresso (ex.: 4/10 pagas), próxima parcela, total que falta e quanto da renda vai para parcelas.
 - **Para onde foi**: resumo do mês com entradas, saídas, resultado, gastos por categoria, comparação com o mês anterior e uma dica.
 - **Lembretes de vencimento**: notificação diária às 9h com as contas e parcelas que vencem nos próximos dias (antecedência configurável) e as atrasadas.
-- **Backup e exportação**: exporta CSV (abre no Excel ou Planilhas) e faz backup e restauração do banco inteiro num arquivo.
+- **Backup manual e exportação**: exporta CSV (abre no Excel ou Planilhas) e salva ou restaura **manualmente** um arquivo com o banco inteiro. Não existe backup automático. O app lembra de fazer backup se o último tiver mais de 30 dias.
 
 ### Assistente no chat
 - **Fale ou escreva**: o botão de microfone usa o reconhecimento de voz do próprio Android, em português.
@@ -70,9 +73,9 @@ As imagens abaixo foram capturadas do app rodando num Android 15, com dados de e
 | **Java + Android SDK puro, sem bibliotecas** (sem AndroidX, sem Compose) | O APK fica com ~116 KB, compila em segundos e não depende de versões de bibliotecas de terceiros. O app é simples o bastante para não precisar delas. |
 | **Interface montada em código** (sem layouts XML) | Um pequeno kit (`Ui.java`) reproduz o protótipo (cores, cantos, chips e tipografia) num só lugar, e todas as telas usam os mesmos componentes. |
 | **SQLite nativo** (`SQLiteOpenHelper`) | Banco relacional local, sem ORM: contas, lançamentos, contas fixas, compras parceladas, memória, anotações e conversa. Valores guardados em **centavos (`long`)** para evitar erros de arredondamento. |
-| **Assistente por regras, local** (`Assistant.java`) | Pedido do projeto: **sem API**. O assistente normaliza o texto, converte números por extenso, identifica valores, parcelas, dias e juros, extrai a descrição e decide a intenção. Assim funciona offline, é instantâneo, não tem custo e nenhum dado sai do celular. |
+| **Assistente por regras, local** (`Assistant.java`) | Pedido do projeto: **sem API**. O assistente normaliza o texto, converte números por extenso, identifica valores, parcelas, dias e juros, extrai a descrição e decide a intenção. Assim funciona offline, é instantâneo e não tem custo. O app não tem permissão de internet. |
 | **Memória = os próprios dados** | Em vez de um modelo, a "memória" é o histórico do banco mais fatos guardados (renda, metas, anotações). Cálculos como sobra mensal e médias de 3 meses ficam em `Finance.java`. |
-| **Voz pelo `RecognizerIntent` do Android** | Usa o reconhecimento de fala do aparelho (pt-BR), sem chave nem SDK extra. Com o pacote offline de português instalado, funciona sem internet. |
+| **Voz pelo `RecognizerIntent` do Android** | Usa o serviço de reconhecimento de fala do aparelho (pt-BR), sem chave nem SDK extra. Esse serviço é de terceiros (normalmente o Google) e pode enviar o áudio para a internet; o app avisa isso no primeiro uso do microfone. |
 | **Lembretes com `AlarmManager`** | Um alarme diário às 9h, reagendado quando o celular reinicia (`BOOT_COMPLETED`). Não precisa de permissão de alarme exato. |
 | **Backup e CSV via Storage Access Framework** | O usuário escolhe onde salvar (Drive, Downloads etc.) sem permissão de armazenamento. |
 | **minSdk 26 / targetSdk 35** | Android 8+ permite usar `java.time` sem desugaring. O app trata o modo tela cheia (edge-to-edge) do Android 15. |
@@ -98,12 +101,71 @@ Requisitos: JDK 17+ e Android SDK (platform 35, build-tools 35).
 
 ```bash
 echo "sdk.dir=/caminho/para/Android/Sdk" > local.properties
+./gradlew testDebugUnitTest   # testes de valores, datas e interpretação de frases
 ./gradlew assembleRelease
-# APK em app/build/outputs/apk/release/app-release.apk
+# APK em app/build/outputs/apk/release/
 ```
 
-## Limitações conhecidas
+**Assinatura de release.** O APK de release é assinado com a chave definida em `keystore.properties` (na raiz, fora do git) ou nas variáveis de ambiente `RESPIRA_KEYSTORE`, `RESPIRA_KEYSTORE_PASSWORD`, `RESPIRA_KEY_ALIAS` e `RESPIRA_KEY_PASSWORD`. Sem essa chave, o build gera um APK **sem assinatura**, para evitar publicar por engano um APK assinado com a chave de debug.
 
-- O assistente entende os padrões de frase descritos acima. Frases muito diferentes podem não ser entendidas, e nesse caso ele mostra exemplos do que sabe fazer.
-- O reconhecimento de voz depende do serviço de fala instalado no celular (normalmente o do Google).
+```properties
+# keystore.properties (nunca versionar)
+storeFile=caminho/para/respira-release.jks
+storePassword=...
+keyAlias=respira
+keyPassword=...
+```
+
+## Limitações atuais e cuidados importantes
+
+> **O Respira ainda está em desenvolvimento.** Antes de usá-lo para guardar informações financeiras importantes, leia as limitações abaixo. Esta seção descreve o comportamento real da versão atual.
+
+### Sem login e sem contas de usuário
+
+O app não tem login, senha, conta de usuário nem bloqueio por PIN ou biometria. Os dados ficam guardados só no armazenamento interno deste celular. Não existe sincronização entre aparelhos.
+
+### Sem backup automático
+
+O app **não** tem backup automático nem sincronização em nuvem própria.
+
+- Se você **desinstalar** o app, os dados são apagados.
+- Se você **trocar de celular** ou resetar o aparelho sem levar um arquivo de backup, os dados podem ser perdidos para sempre.
+- Não existe recuperação de dados por conta de usuário.
+- O Android pode incluir os dados do app no backup da sua conta Google ou na transferência para um celular novo, dependendo do aparelho e das suas configurações. **Isso não é garantido** e não deve ser tratado como backup.
+
+**Como se proteger:**
+
+- Em **Ajustes › Fazer backup**, salve um arquivo de backup com frequência, por exemplo no Google Drive ou no computador. O app mostra a data do último backup e lembra na tela inicial se ele tiver mais de 30 dias.
+- Para recuperar, use **Ajustes › Restaurar backup**. Atenção: a restauração **substitui** todos os dados atuais deste celular.
+- O arquivo de backup e o CSV **não são criptografados**. Guarde-os em um local seguro.
+
+### Atualizações
+
+O app não se atualiza sozinho e não avisa quando sai uma versão nova. Para atualizar:
+
+1. Acesse o repositório oficial: https://github.com/Kaymevidal/Respira-Finan-as
+2. Encontre a versão mais recente.
+3. Faça um backup em **Ajustes › Fazer backup**.
+4. Baixe o APK e instale **por cima** da versão atual, sem desinstalar. Desinstalar apaga os dados.
+
+O Android só aceita instalar por cima se a versão nova for assinada com a mesma chave da versão instalada. Se o Android recusar a instalação, **não desinstale** sem antes fazer um backup.
+
+### Privacidade
+
+O app não tem permissão de internet: os dados não são enviados a nenhum servidor do Respira. O **ditado por voz** usa o serviço de reconhecimento de fala do seu celular (normalmente o do Google), que pode enviar o áudio para a internet. Se preferir, digite em vez de falar.
+
+### Outras limitações
+
+- Cada valor pode ter no máximo **R$ 999.999.999,99**. Valores maiores são recusados.
+- O assistente entende os padrões de frase descritos acima. Frases muito diferentes podem não ser entendidas; nesse caso ele mostra exemplos do que sabe fazer.
 - Transferências entre contas próprias ainda não existem como tipo de lançamento. Use "Ajustar saldo" ou lance uma saída e uma entrada.
+
+### O que existe e o que ainda não existe
+
+| Implementado | Ainda não existe |
+|---|---|
+| Dados locais em SQLite | Login e contas de usuário |
+| Backup e restauração **manuais** de um arquivo | Backup automático e sincronização |
+| Exportação para CSV | Importação de CSV |
+| Lembretes de vencimento por notificação | Bloqueio por PIN ou biometria |
+| Aviso de backup com mais de 30 dias | Aviso de nova versão e atualização automática |

@@ -57,7 +57,7 @@ final class HomePage extends Page {
         long bal = f.balance();
         LocalDate hz = f.horizon();
         long committed = f.committed(hz);
-        long avail = bal - committed;
+        long avail = Finance.minus(bal, committed);
         LinearLayout card = Ui.col(a);
         card.setBackground(Ui.ripple(Ui.SURFACE, 24, Ui.ACCENT_BORDER_SOFT));
         card.setPadding(dp(20), dp(18), dp(14), dp(16));
@@ -119,6 +119,9 @@ final class HomePage extends Page {
         col.addView(g1, Ui.mt(14));
         col.addView(g2, Ui.mt(10));
 
+        // lembrete de backup (o app não tem backup automático)
+        if (Backup.shouldRemind(a)) col.addView(backupCard(), Ui.mt(14));
+
         // extrato
         LinearLayout eh = Ui.row(a);
         eh.addView(Ui.text(a, "Extrato", 15, Ui.TEXT, 2), Ui.lpw());
@@ -151,6 +154,28 @@ final class HomePage extends Page {
         } else addTxGroups(list, txs);
         col.addView(list, Ui.mt(6));
         return sv;
+    }
+
+    private View backupCard() {
+        LinearLayout card = Ui.col(a);
+        card.setBackground(Ui.shape(Ui.WARN_TINT, 18, 0));
+        card.setPadding(dp(16), dp(14), dp(16), dp(12));
+        card.addView(Ui.text(a, "Faça um backup dos seus dados", 14, Ui.WARN, 2));
+        TextView t = Ui.text(a, Backup.statusText(a) + " O Respira não tem backup automático: se o app for desinstalado "
+                + "ou o celular trocado, os dados podem se perder.", 12.5f, Ui.SUB, 0);
+        t.setLineSpacing(0, 1.2f);
+        t.setPadding(0, dp(4), 0, 0);
+        card.addView(t);
+        LinearLayout btns = Ui.row(a);
+        btns.addView(Ui.smallButton(a, "Fazer backup", true, () -> Backup.start(a)), Ui.lpw());
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+        lp.leftMargin = dp(8);
+        btns.addView(Ui.smallButton(a, "Depois", false, () -> {
+            Backup.snooze(a);
+            reload();
+        }), lp);
+        card.addView(btns, Ui.mt(10));
+        return card;
     }
 
     private View tile(int icon, String title, String sub, boolean primary, int badge, Runnable click) {

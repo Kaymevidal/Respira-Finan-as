@@ -109,8 +109,11 @@ final class Form {
 
     // ------------------------------------------------------------ utilidades
 
+    /** Lê um valor em centavos. Acima do limite, marca o campo com o erro e retorna {@link Money#TOO_BIG}. */
     static long money(EditText e) {
-        return Money.parse(e.getText().toString());
+        long v = Money.parse(e.getText().toString());
+        e.setError(v == Money.TOO_BIG ? "O valor máximo é " + Money.MAX_LABEL : null);
+        return v;
     }
 
     static int integer(EditText e, int def) {
@@ -126,6 +129,9 @@ final class Form {
     }
 
     static boolean error(Activity a, EditText e, String msg) {
+        // se o campo já tem um erro próprio (ex.: valor acima do limite), mostra esse
+        if (e != null && e.getError() != null) msg = e.getError().toString();
+        else if (e != null) e.setError(msg);
         Toast.makeText(a, msg, Toast.LENGTH_SHORT).show();
         if (e != null) e.requestFocus();
         return false;

@@ -54,7 +54,7 @@ final class ChatPage extends Page {
         View dot = new View(a);
         dot.setBackground(Ui.shape(Ui.ACCENT, 3, 0));
         st.addView(dot, new LinearLayout.LayoutParams(dp(6), dp(6)));
-        TextView sub = Ui.text(a, "No aparelho · sem internet, seus dados", 11.5f, Ui.MUTED, 0);
+        TextView sub = Ui.text(a, "Assistente no aparelho · sem internet", 11.5f, Ui.MUTED, 0);
         sub.setPadding(dp(6), 0, 0, 0);
         st.addView(sub);
         hc.addView(st);
